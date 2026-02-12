@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SmartCart - Cashier-less Shopping</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb', // Muted Blue
+                        primaryDark: '#1e40af',
+                        secondary: '#64748b', // Slate
+                        success: '#22c55e',
+                        danger: '#ef4444',
+                        bgLight: '#f8fafc', // Very light blue/grey
+                        surface: '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                        'card': '0 0 15px rgba(0, 0, 0, 0.03)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-100 text-slate-800 font-sans antialiased h-screen overflow-hidden flex justify-center">
+
+    <!-- Mobile Container -->
+    <div id="app" class="w-full max-w-md h-full bg-bgLight relative shadow-2xl overflow-hidden flex flex-col">
+
+        <!-- Header (Dynamic) -->
+        <header id="main-header" class="bg-surface shadow-sm px-4 py-3 flex justify-between items-center z-20 hidden">
+            <div class="flex items-center gap-2">
+                <button id="back-btn" class="text-slate-500 p-1 hidden"><i class="fas fa-arrow-left"></i></button>
+                <h1 id="page-title" class="text-lg font-semibold text-slate-800">SmartCart</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <div id="header-wallet"
+                    class="flex items-center gap-1 text-sm font-medium text-slate-600 bg-gray-100 px-2 py-1 rounded-full cursor-pointer">
+                    <i class="fas fa-wallet text-primary"></i>
+                    <span>₹<span id="header-balance">0</span></span>
+                </div>
+                <button id="profile-btn"
+                    class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center border border-white shadow-sm overflow-hidden active:scale-95 transition-all">
+                    <img id="header-avatar-icon"
+                        src="https://api.dicebear.com/7.x/avataaars/svg?seed=Daisy&backgroundColor=45b3e0&eyes=happy&mouth=smile"
+                        class="w-full h-full object-cover">
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="flex-1 overflow-y-auto relative scroll-hidden">
+
+            <!-- 1. Login Screen -->
+            <section id="screen-login" class="screen h-full flex flex-col justify-center px-6">
+                <div class="mb-8 text-center">
+                    <div
+                        class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4 text-primary text-2xl">
+                        <i class="fas fa-shopping-basket"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-slate-900">SmartCart</h1>
+                    <p class="text-slate-500 mt-2">Cashier-less shopping experience</p>
+                </div>
+
+                <div id="login-step-1">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Your Name</label>
+                    <div
+                        class="flex items-center border border-gray-300 rounded-lg px-3 py-3 bg-surface focus-within:ring-2 focus-within:ring-primary focus-within:border-primary transition-all shadow-sm mb-4">
+                        <input type="text" id="name-input"
+                            class="w-full outline-none bg-transparent text-lg font-medium tracking-wide"
+                            placeholder="Enter Full Name">
+                    </div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Mobile Number</label>
+                    <div
+                        class="flex items-center border border-gray-300 rounded-lg px-3 py-3 bg-surface focus-within:ring-2 focus-within:ring-primary focus-within:border-primary transition-all shadow-sm">
+                        <span class="text-slate-500 mr-2">+91</span>
+                        <input type="tel" id="mobile-input"
+                            class="w-full outline-none bg-transparent text-lg font-medium tracking-wide"
+                            placeholder="98765 43210" maxlength="10">
+                    </div>
+                    <button onclick="app.sendOTP()"
+                        class="w-full mt-6 bg-primary hover:bg-primaryDark text-white font-medium py-3.5 rounded-lg shadow-soft active:scale-[0.98] transition-all">
+                        Get OTP
+                    </button>
+                </div>
+
+                <div id="login-step-2" class="hidden">
+                    <p class="text-center text-slate-600 mb-6">Enter the 6-digit code sent to <br><span
+                            id="otp-mobile-display" class="font-medium text-slate-900"></span></p>
+                    <div class="flex gap-2 justify-center mb-6">
+                        <input type="text"
+                            class="otp-digit w-10 h-12 text-center text-xl font-bold border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-surface"
+                            maxlength="1">
+                        <input type="text"
+                            class="otp-digit w-10 h-12 text-center text-xl font-bold border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-surface"
+                            maxlength="1">
+                        <input type="text"
+                            class="otp-digit w-10 h-12 text-center text-xl font-bold border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-surface"
+                            maxlength="1">
+                        <input type="text"
+                            class="otp-digit w-10 h-12 text-center text-xl font-bold border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-surface"
+                            maxlength="1">
+                        <input type="text"
+                            class="otp-digit w-10 h-12 text-center text-xl font-bold border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-surface"
+                            maxlength="1">
+                        <input type="text"
+                            class="otp-digit w-10 h-12 text-center text-xl font-bold border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-surface"
+                            maxlength="1">
+                    </div>
+                    <button onclick="app.verifyOTP()"
+                        class="w-full bg-primary hover:bg-primaryDark text-white font-medium py-3.5 rounded-lg shadow-soft active:scale-[0.98] transition-all">
+                        Verify & Login
+                    </button>
+                    <button onclick="app.resetLogin()"
+                        class="w-full mt-3 text-sm text-slate-500 hover:text-primary transition-colors">
+                        Change Mobile Number
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. Dashboard Screen -->
+            <section id="screen-dashboard" class="screen hidden px-4 py-6 pb-24">
+                <div
+                    class="bg-gradient-to-r from-slate-800 to-slate-900 rounded-2xl p-5 text-white shadow-lg mb-6 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-white/5 rounded-full blur-xl"></div>
+                    <p class="text-slate-300 text-sm mb-1">Total Balance</p>
+                    <h2 class="text-3xl font-bold mb-4">₹<span class="user-balance">0.00</span></h2>
+                    <button onclick="app.navigateTo('wallet')" <button onclick="app.openWalletModal()"
+                        class="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/10 px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                        <i class="fas fa-plus-circle"></i> Add Money
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <button onclick="app.navigateTo('profile')"
+                        class="bg-surface p-4 rounded-xl shadow-soft hover:shadow-card active:scale-[0.98] transition-all text-left border border-transparent hover:border-primary/20 group">
+                        <div
+                            class="w-10 h-10 rounded-full bg-green-50 text-success flex items-center justify-center mb-3 group-hover:bg-success group-hover:text-white transition-colors">
+                            <i class="fas fa-receipt text-lg"></i>
+                        </div>
+                        <h3 class="font-semibold text-slate-800">Invoices</h3>
+                        <p class="text-xs text-slate-500 mt-1">Past Bills</p>
+                    </button>
+                    <button onclick="app.navigateTo('qr-entry')"
+                        class="bg-surface p-4 rounded-xl shadow-soft hover:shadow-card active:scale-[0.98] transition-all text-left border border-transparent hover:border-primary/20 group">
+                        <div
+                            class="w-10 h-10 rounded-full bg-blue-50 text-primary flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-white transition-colors">
+                            <i class="fas fa-qrcode text-lg"></i>
+                        </div>
+                        <h3 class="font-semibold text-slate-800">Scan Entry</h3>
+                        <p class="text-xs text-slate-500 mt-1">Enter store</p>
+                    </button>
+                </div>
+
+                <h3 class="text-lg font-semibold text-slate-800 mb-3">Recent Purchases</h3>
+                <div class="space-y-3">
+                    <div class="bg-surface p-3 rounded-xl shadow-soft flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-slate-500">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-slate-800">Grocery Run</p>
+                                <p class="text-xs text-slate-500">Today, 10:30 AM</p>
+                            </div>
+                        </div>
+                        <span class="font-semibold text-slate-900">- ₹450.00</span>
+                    </div>
+                    <div class="bg-surface p-3 rounded-xl shadow-soft flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-slate-500">
+                                <i class="fas fa-coffee"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-slate-800">Snacks</p>
+                                <p class="text-xs text-slate-500">Yesterday</p>
+                            </div>
+                        </div>
+                        <span class="font-semibold text-slate-900">- ₹120.00</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Wallet Screen -->
+            <section id="screen-wallet" class="screen hidden flex flex-col h-full bg-gray-50">
+                <div class="bg-surface px-6 pt-6 pb-8 rounded-b-3xl shadow-sm z-10">
+                    <p class="text-center text-slate-500 text-sm mb-2">Available Balance</p>
+                    <h1 class="text-center text-4xl font-bold text-slate-900 mb-6">₹<span
+                            class="user-balance">0.00</span></h1>
+
+                    <div class="flex gap-3">
+                        <button onclick="app.openWalletModal()"
+                            class="flex-1 bg-primary text-white py-3 rounded-xl font-medium shadow-lg shadow-blue-500/30 active:scale-[0.98] transition-all">
+                            Add Money
+                        </button>
+                    </div>
+                    <p class="text-center text-xs text-slate-400 mt-3"><i class="fas fa-info-circle mr-1"></i>Wallet
+                        balance required for store entry</p>
+                </div>
+
+                <div class="flex-1 overflow-y-auto px-4 py-6">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4 px-2">Transaction
+                        History</h3>
+                    <div id="transaction-list" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. QR Entry Screen -->
+            <section id="screen-qr-entry"
+                class="screen hidden h-full flex flex-col items-center justify-center px-6 text-center bg-slate-900 text-white">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold mb-2">Scan to Enter</h2>
+                    <p class="text-slate-400">Align the QR code within the frame</p>
+                </div>
+
+                <div class="relative w-64 h-64 bg-white rounded-3xl p-4 mb-8 mx-auto flex items-center justify-center shadow-2xl overflow-hidden cursor-pointer"
+                    onclick="app.simulateScan()">
+                    <!-- Scanner Animation Line -->
+                    <div id="scan-line"
+                        class="absolute top-0 left-0 w-full h-1 bg-green-500 shadow-[0_0_10px_#22c55e] z-10 animate-scan">
+                    </div>
+
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=SmartCartEntry"
+                        alt="Store QR" class="w-full h-full opacity-90">
+
+                    <!-- Corner Markers -->
+                    <div class="absolute top-4 left-4 w-8 h-8 border-t-4 border-l-4 border-primary rounded-tl-lg"></div>
+                    <div class="absolute top-4 right-4 w-8 h-8 border-t-4 border-r-4 border-primary rounded-tr-lg">
+                    </div>
+                    <div class="absolute bottom-4 left-4 w-8 h-8 border-b-4 border-l-4 border-primary rounded-bl-lg">
+                    </div>
+                    <div class="absolute bottom-4 right-4 w-8 h-8 border-b-4 border-r-4 border-primary rounded-br-lg">
+                    </div>
+                </div>
+
+                <div id="entry-status" class="h-12 flex items-center justify-center transition-all">
+                    <p class="text-slate-400 text-sm">Tap QR code to simulate scanning...</p>
+                </div>
+            </section>
+
+            <!-- 5. In-Store Cart (Live) -->
+            <section id="screen-cart" class="screen hidden h-full flex flex-col bg-bgLight">
+                <div
+                    class="bg-surface px-4 py-3 shadow-sm z-10 border-b border-gray-100 flex justify-between items-center">
+                    <div>
+                        <p class="text-xs text-slate-500">Available Balance</p>
+                        <p class="font-bold text-slate-800">₹<span class="user-balance">0.00</span></p>
+                    </div>
+                    <div
+                        class="px-3 py-1 bg-orange-50 text-orange-600 rounded-lg text-xs font-semibold border border-orange-100">
+                        Hold: ₹<span id="hold-amount">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="cart-empty" class="flex-1 flex flex-col items-center justify-center text-slate-400 p-8 hidden">
+                    <i class="fas fa-shopping-cart text-4xl mb-3 opacity-20"></i>
+                    <p>Your cart is empty</p>
+                    <p class="text-xs mt-1 animate-pulse">Detecting items on shelves...</p>
+                </div>
+
+                <!-- Cart Items List -->
+                <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3 pb-24">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Auto Scan Status (Bottom) -->
+                <div class="absolute bottom-24 left-0 w-full flex justify-center pointer-events-none">
+                    <div id="scan-status"
+                        class="bg-slate-900/90 backdrop-blur text-white rounded-full px-5 py-2 text-xs font-medium shadow-lg flex items-center shadow-lg transition-all">
+                        <i class="fas fa-satellite-dish mr-2"></i> Auto-detect active
+                    </div>
+                </div>
+
+                <!-- Live Total Bar -->
+                <div class="bg-white p-4 shadow-[0_-5px_15px_-5px_rgba(0,0,0,0.1)] rounded-t-2xl z-20">
+                    <div class="flex justify-between items-end mb-4">
+                        <div>
+                            <p class="text-xs text-slate-500">Total Items: <span id="total-qty">0</span></p>
+                            <h2 class="text-2xl font-bold text-slate-900">₹<span id="cart-total">0.00</span></h2>
+                        </div>
+                        <button id="exit-btn" onclick="app.checkout()"
+                            class="bg-primary text-white px-8 py-3 rounded-xl font-semibold shadow-lg shadow-blue-500/20 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                            Exit & Pay
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Payment Success / Exit -->
+            <section id="screen-checkout"
+                class="screen hidden h-full flex flex-col items-center justify-center p-6 bg-surface text-center">
+                <div
+                    class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-success text-4xl mb-6 animate-bounce-short">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900 mb-2">Exit Successful</h1>
+                <p class="text-slate-500 mb-8">Thank you for shopping with us.</p>
+
+                <div class="w-full bg-bgLight rounded-xl p-5 border border-dashed border-gray-300 mb-8 relative">
+                    <div class="absolute -left-3 top-1/2 w-6 h-6 bg-surface rounded-full"></div>
+                    <div class="absolute -right-3 top-1/2 w-6 h-6 bg-surface rounded-full"></div>
+
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 border-b pb-2">Bill
+                        Summary</h3>
+
+                    <div class="flex justify-between text-sm mb-2 text-slate-600">
+                        <span>Items Total</span>
+                        <span>₹<span id="bill-subtotal">0</span></span>
+                    </div>
+                    <div class="flex justify-between text-sm mb-4 text-slate-600">
+                        <span>Taxes</span>
+                        <span>₹<span id="bill-tax">0</span></span>
+                    </div>
+                    <div class="border-t border-gray-200 pt-3 flex justify-between font-bold text-lg text-slate-900">
+                        <span>Paid</span>
+                        <span>₹<span id="bill-total">0</span></span>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-500 mb-8">New Balance: <span class="font-semibold text-slate-900">₹<span
+                            class="user-balance">0</span></span></p>
+
+                <button onclick="app.navigateTo('dashboard')"
+                    class="w-full bg-slate-900 text-white font-medium py-3.5 rounded-lg active:scale-[0.98] transition-all">
+                    Back to Home
+                </button>
+            </section>
+
+            <!-- 7. Profile & Invoice Screen -->
+            <section id="screen-profile" class="screen hidden h-full flex flex-col bg-gray-50">
+                <div class="bg-surface p-6 pb-8 border-b border-gray-100 flex flex-col items-center">
+                    <div id="profile-avatar-container"
+                        class="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center border-4 border-white shadow-md overflow-hidden animate-fade-in">
+                        <img id="profile-avatar-icon"
+                            src="https://api.dicebear.com/7.x/avataaars/svg?seed=Daisy&backgroundColor=45b3e0&eyes=happy&mouth=smile"
+                            class="w-full h-full object-cover">
+                    </div>
+                    <h2 id="profile-name-display" class="text-xl font-bold text-slate-900">User Name</h2>
+                    <p id="profile-mobile-display" class="text-slate-500 text-sm">9876543210</p>
+                    <button onclick="app.openEditProfileModal()"
+                        class="mt-4 text-xs font-semibold text-primary border border-primary px-3 py-1 rounded-full uppercase tracking-wider active:scale-95 transition-all">Edit
+                        Profile</button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto px-4 py-6">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4 px-2">Store Invoices
+                    </h3>
+                    <div id="invoice-list" class="space-y-4">
+                        <!-- Populated by JS -->
+                        <div class="text-center py-8 text-slate-400">
+                            <i class="fas fa-receipt text-3xl mb-2 opacity-20"></i>
+                            <p>No invoices yet</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. Explore Screen -->
+            <section id="screen-explore" class="screen hidden h-full flex flex-col bg-gray-50">
+                <div class="p-6 space-y-6">
+                    <!-- Support Card -->
+                    <div class="bg-surface p-5 rounded-2xl shadow-soft border border-gray-100">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div
+                                class="w-12 h-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center text-xl">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Help Desk</h3>
+                                <p class="text-xs text-slate-500">24/7 Customer Support</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <a href="tel:1800-SMART-CART"
+                                class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                <span class="text-sm font-medium text-slate-700 font-mono">1800-419-0123</span>
+                                <i class="fas fa-phone-alt text-primary"></i>
+                            </a>
+                            <button onclick="app.navigateTo('chat')"
+                                class="w-full py-3 bg-primary text-white rounded-lg font-semibold shadow-lg shadow-blue-500/20 active:scale-[0.98] transition-all">
+                                Chat with SmartBot AI
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- FAQ Section -->
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-3 px-1">Common
+                            Questions</h4>
+                        <div class="space-y-3">
+                            <div class="bg-surface p-4 rounded-xl border border-gray-50 shadow-sm flex justify-between items-center cursor-pointer hover:bg-blue-50 transition-colors"
+                                onclick="app.navigateTo('chat')">
+                                <span class="text-sm font-medium">How can I add money?</span>
+                                <i class="fas fa-chevron-right text-xs text-slate-300"></i>
+                            </div>
+                            <div class="bg-surface p-4 rounded-xl border border-gray-50 shadow-sm flex justify-between items-center cursor-pointer hover:bg-blue-50 transition-colors"
+                                onclick="app.navigateTo('chat')">
+                                <span class="text-sm font-medium">Is there a store near me?</span>
+                                <i class="fas fa-chevron-right text-xs text-slate-300"></i>
+                            </div>
+                            <div class="bg-surface p-4 rounded-xl border border-gray-50 shadow-sm flex justify-between items-center cursor-pointer hover:bg-blue-50 transition-colors"
+                                onclick="app.navigateTo('chat')">
+                                <span class="text-sm font-medium">How returns work?</span>
+                                <i class="fas fa-chevron-right text-xs text-slate-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. AI Chat Screen -->
+            <section id="screen-chat" class="screen hidden h-full flex flex-col bg-surface">
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                    <!-- Bot Msg -->
+                    <div class="flex items-start gap-2">
+                        <div
+                            class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs shrink-0">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div
+                            class="bg-gray-100 p-3 rounded-2xl rounded-tl-none text-sm text-slate-800 max-w-[85%] shadow-sm">
+                            Hi there! I'm SmartBot. How can I assist you today?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 border-t border-gray-100 flex gap-2 items-center bg-gray-50/50">
+                    <input type="text" id="chat-input"
+                        class="flex-1 bg-white border border-gray-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-primary shadow-sm"
+                        placeholder="Ask anything...">
+                    <button onclick="app.sendChatMessage()"
+                        class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center shadow-lg shadow-blue-500/30 active:scale-90 transition-all">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav id="bottom-nav"
+            class="bg-surface border-t border-gray-100 px-6 py-2 flex justify-between items-center hidden">
+            <button onclick="app.navigateTo('dashboard')"
+                class="nav-item flex flex-col items-center p-2 text-slate-400 group">
+                <i class="fas fa-home text-xl mb-1 group-active:text-primary"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </button>
+            <button onclick="app.navigateTo('explore')"
+                class="nav-item flex flex-col items-center p-2 text-slate-400 group">
+                <i class="fas fa-compass text-xl mb-1 group-active:text-primary"></i>
+                <span class="text-[10px] font-medium">Explore</span>
+            </button>
+            <div class="w-10"></div>
+            <button onclick="app.navigateTo('wallet')"
+                class="nav-item flex flex-col items-center p-2 text-slate-400 group">
+                <i class="fas fa-wallet text-xl mb-1 group-active:text-primary"></i>
+                <span class="text-[10px] font-medium">Wallet</span>
+            </button>
+            <button onclick="app.navigateTo('profile')"
+                class="nav-item flex flex-col items-center p-2 text-slate-400 group">
+                <i class="fas fa-user text-xl mb-1 group-active:text-primary"></i>
+                <span class="text-[10px] font-medium">Profile</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- Wallet Modal Overlay -->
+    <div id="wallet-modal"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center hidden">
+        <div class="w-full max-w-md bg-white rounded-t-3xl p-6 shadow-2xl transform transition-transform translate-y-full"
+            id="wallet-modal-content">
+            <div class="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-6"></div>
+
+            <h3 class="text-xl font-bold text-slate-900 mb-6">Add Money to Wallet</h3>
+
+            <p class="text-sm text-slate-500 mb-2">Select Amount</p>
+            <div class="flex gap-3 mb-8 overflow-x-auto pb-2 scroll-hidden">
+                <button onclick="app.setAddAmount(100)"
+                    class="px-6 py-2 rounded-full border border-gray-200 hover:border-primary hover:bg-blue-50 text-slate-700 amount-chip">₹100</button>
+                <button onclick="app.setAddAmount(200)"
+                    class="px-6 py-2 rounded-full border border-gray-200 hover:border-primary hover:bg-blue-50 text-slate-700 amount-chip">₹200</button>
+                <button onclick="app.setAddAmount(500)"
+                    class="px-6 py-2 rounded-full border border-gray-200 hover:border-primary hover:bg-blue-50 text-slate-700 amount-chip">₹500</button>
+                <button onclick="app.setAddAmount(1000)"
+                    class="px-6 py-2 rounded-full border border-gray-200 hover:border-primary hover:bg-blue-50 text-slate-700 amount-chip">₹1000</button>
+            </div>
+
+            <p class="text-sm text-slate-500 mb-4">Select Payment Method</p>
+            <div class="space-y-3 mb-8">
+                <!-- UPI -->
+                <div class="p-4 border border-gray-100 rounded-xl bg-gray-50 flex items-center justify-between cursor-pointer hover:bg-blue-50 hover:border-primary/30 transition-all group"
+                    onclick="app.selectPaymentMethod('upi')">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-primary border border-gray-100">
+                            <i class="fab fa-google-pay text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-slate-800">Google Pay / UPI</p>
+                            <p class="text-xs text-slate-500">Pay using any UPI App</p>
+                        </div>
+                    </div>
+                    <div
+                        class="w-5 h-5 rounded-full border-2 border-gray-300 group-active:bg-primary group-active:border-primary flex items-center justify-center">
+                        <div class="w-2.5 h-2.5 rounded-full bg-white hidden selection-dot-upi"></div>
+                    </div>
+                </div>
+
+                <!-- Cards -->
+                <div class="p-4 border border-gray-100 rounded-xl bg-gray-50 flex items-center justify-between cursor-pointer hover:bg-blue-50 hover:border-primary/30 transition-all group"
+                    onclick="app.selectPaymentMethod('card')">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-slate-700 border border-gray-100">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-semibold text-slate-800">Linked Card (SBI)</p>
+                            <select id="card-selection"
+                                class="text-xs text-slate-500 bg-transparent outline-none border-none">
+                                <option>SBI Savings Card (xx42)</option>
+                                <option>HDFC Visa Card (xx09)</option>
+                                <option>ICICI Platinum (xx88)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div
+                        class="w-5 h-5 rounded-full border-2 border-gray-300 group-active:bg-primary group-active:border-primary flex items-center justify-center">
+                        <div class="w-2.5 h-2.5 rounded-full bg-white hidden selection-dot-card"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="app.closeWalletModal()"
+                    class="flex-1 bg-gray-100 text-slate-600 py-4 rounded-xl font-semibold">Cancel</button>
+                <button id="confirm-add-money" onclick="app.confirmAddMoney()"
+                    class="flex-1 bg-primary text-white py-4 rounded-xl font-semibold shadow-lg shadow-blue-500/20 active:scale-[0.98] transition-all disabled:opacity-50"
+                    disabled>Add Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Details Modal -->
+    <div id="receipt-modal"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center hidden">
+        <div class="w-full max-w-md bg-white rounded-t-3xl p-6 shadow-2xl transform transition-transform translate-y-full"
+            id="receipt-modal-content">
+            <div class="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-6"></div>
+
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Receipt Details</h3>
+                    <p class="text-xs text-slate-500" id="receipt-modal-id">Inv #0000</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-slate-500" id="receipt-modal-date">Date</p>
+                    <p class="text-[10px] font-bold text-primary uppercase" id="receipt-modal-location">Location</p>
+                </div>
+            </div>
+
+            <div class="max-h-[40vh] overflow-y-auto mb-6 space-y-3" id="receipt-modal-items">
+                <!-- Items list -->
+            </div>
+
+            <div class="border-t border-dashed border-gray-200 pt-4 mb-6">
+                <div class="flex justify-between font-bold text-lg text-slate-900">
+                    <span>Total Paid</span>
+                    <span>₹<span id="receipt-modal-total">0.00</span></span>
+                </div>
+            </div>
+
+            <button onclick="app.closeReceiptModal()"
+                class="w-full bg-slate-900 text-white py-4 rounded-xl font-semibold active:scale-[0.98] transition-all">Close</button>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="profile-modal"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center hidden">
+        <div class="w-full max-w-md bg-white rounded-t-3xl p-6 shadow-2xl transform transition-transform translate-y-full"
+            id="profile-modal-content">
+            <div class="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-6"></div>
+
+            <h3 class="text-xl font-bold text-slate-900 mb-6 text-center">Edit Profile</h3>
+
+            <div class="space-y-6">
+                <!-- Avatar Selection -->
+                <div>
+                    <p class="text-sm font-semibold text-slate-500 mb-4 px-1 uppercase tracking-wider">Choose Avatar</p>
+                    <div class="grid grid-cols-3 gap-5" id="avatar-options">
+                        <!-- Row 1 -->
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Daisy&backgroundColor=45b3e0&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Daisy&backgroundColor=45b3e0&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Daisy&backgroundColor=45b3e0&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Aiden&backgroundColor=f39c12&accessories=prescription02&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Aiden&backgroundColor=f39c12&accessories=prescription02&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aiden&backgroundColor=f39c12&accessories=prescription02&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Lilly&backgroundColor=3498db&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Lilly&backgroundColor=3498db&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lilly&backgroundColor=3498db&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <!-- Row 2 -->
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Mimi&backgroundColor=2ecc71&top=curly&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Mimi&backgroundColor=2ecc71&top=curly&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mimi&backgroundColor=2ecc71&top=curly&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=George&backgroundColor=e67e22&facialHair=beardLight&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=George&backgroundColor=e67e22&facialHair=beardLight&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=George&backgroundColor=e67e22&facialHair=beardLight&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Pepper&backgroundColor=95a5a6&top=hat&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Pepper&backgroundColor=95a5a6&top=hat&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Pepper&backgroundColor=95a5a6&top=hat&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <!-- Row 3 -->
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Boots&backgroundColor=1abc9c&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Boots&backgroundColor=1abc9c&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Boots&backgroundColor=1abc9c&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Worker&backgroundColor=34495e&top=winterHat01&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Worker&backgroundColor=34495e&top=winterHat01&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Worker&backgroundColor=34495e&top=winterHat01&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Sage&backgroundColor=7f8c8d&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Sage&backgroundColor=7f8c8d&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sage&backgroundColor=7f8c8d&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <!-- Row 4 -->
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Luna&backgroundColor=e91e63&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Luna&backgroundColor=e91e63&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Luna&backgroundColor=e91e63&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=9c27b0&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=9c27b0&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=9c27b0&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                        <button
+                            onclick="app.selectAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Jasper&backgroundColor=3f51b5&eyes=happy&mouth=smile')"
+                            class="avatar-option aspect-square rounded-full border-2 border-transparent overflow-hidden hover:scale-110 transition-all p-0 shadow-md"
+                            data-url="https://api.dicebear.com/7.x/avataaars/svg?seed=Jasper&backgroundColor=3f51b5&eyes=happy&mouth=smile">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Jasper&backgroundColor=3f51b5&eyes=happy&mouth=smile"
+                                class="w-full h-full object-cover">
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Name Input -->
+                <div>
+                    <label class="text-sm font-semibold text-slate-500 mb-2 px-1 block uppercase tracking-wider">Display
+                        Name</label>
+                    <input type="text" id="edit-name-input"
+                        class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-4 text-slate-800 font-medium outline-none focus:border-primary focus:bg-white transition-all shadow-inner"
+                        placeholder="Your name">
+                </div>
+
+                <div class="flex gap-3 pt-4">
+                    <button onclick="app.closeEditProfileModal()"
+                        class="flex-1 bg-gray-100 text-slate-600 py-4 rounded-xl font-semibold">Cancel</button>
+                    <button onclick="app.updateProfile()"
+                        class="flex-1 bg-primary text-white py-4 rounded-xl font-semibold shadow-lg shadow-blue-500/20 active:scale-[0.98] transition-all">Save
+                        Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+
+</html>

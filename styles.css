@@ -1,0 +1,47 @@
+/* Custom Styles */
+
+/* Hide Scrollbar but keep functionality */
+.scroll-hidden::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+}
+.scroll-hidden {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important; 
+}
+
+/* Animations */
+@keyframes scan {
+    0% { top: 0; }
+    50% { top: 100%; }
+    100% { top: 0; }
+}
+
+.animate-scan {
+    animation: scan 2.5s linear infinite;
+}
+
+@keyframes bounceShort {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.animate-bounce-short {
+    animation: bounceShort 1s ease-in-out 1;
+}
+
+/* Base Styles */
+body {
+    background-color: #f1f5f9; /* Slate-100 */
+}
+
+/* Input Styles */
+input[type="tel"]::placeholder, input[type="text"]::placeholder {
+    color: #cbd5e1;
+}
+
+/* Touch touch improvements */
+button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
